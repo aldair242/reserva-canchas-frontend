@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
-import { useCrear1, usePagar, useCrear2 } from '@/api/endpoints';
+import { useCrear1, useCrear2 } from '@/api/endpoints';
 import type { CanchaResponse } from '@/api/model/canchaResponse';
 import type { ReservaResponse } from '@/api/model/reservaResponse';
-import type { PagoRequestTipoPago } from '@/api/model/pagoRequestTipoPago';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { PasarelaSimuladaPanel } from './PasarelaSimuladaPanel';
 import { getApiErrorMessage } from '@/lib/error-utils';
 import { isAxiosError } from 'axios';
 import {
@@ -15,9 +16,6 @@ import {
   Clock,
   CheckCircle2,
   AlertTriangle,
-  CreditCard,
-  Smartphone,
-  Landmark,
   ArrowRight,
   ArrowLeft,
   Trophy,
@@ -48,17 +46,12 @@ export const ReservaPasosModal: React.FC<ReservaPasosModalProps> = ({
 }) => {
   const { estaAutenticado, usuario } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [pasoActual, setPasoActual] = useState<Paso>(1);
   const [reservaCreada, setReservaCreada] = useState<ReservaResponse | null>(null);
   const [errorConflicto, setErrorConflicto] = useState<string | null>(null);
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
-
-  // Opciones de Pago Simulado
-  const [metodoPago, setMetodoPago] = useState<PagoRequestTipoPago>('BILLETERA' as any);
-  const referenciaPago = 'OPER-884912';
-  const marcaTarjeta = 'VISA';
-  const ultimosCuatro = '4242';
 
   // Mutación: Crear Reserva (Paso 1/2 -> 3)
   const crearReservaMutation = useCrear1({
@@ -67,6 +60,9 @@ export const ReservaPasosModal: React.FC<ReservaPasosModalProps> = ({
         setReservaCreada(data);
         setErrorConflicto(null);
         setErrorGeneral(null);
+        queryClient.invalidateQueries({ queryKey: ['/api/reservas/mis'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/reservas'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/canchas'] });
         setPasoActual(3); // Avanza a pago simulado
       },
       onError: (err) => {
@@ -84,25 +80,14 @@ export const ReservaPasosModal: React.FC<ReservaPasosModalProps> = ({
     },
   });
 
-  // Mutación: Pagar Reserva (Paso 3 -> 4)
-  const pagarMutation = usePagar({
-    mutation: {
-      onSuccess: (data) => {
-        setReservaCreada(data);
-        setErrorGeneral(null);
-        setPasoActual(4); // Avanza a confirmación final
-        onRefreshDisponibilidad();
-      },
-      onError: (err) => {
-        setErrorGeneral(getApiErrorMessage(err, 'No se pudo registrar el pago de la reserva.'));
-      },
-    },
-  });
-
   // Mutación: Crear Partido Oficial desde Reserva Confirmada
   const crearPartidoMutation = useCrear2({
     mutation: {
       onSuccess: (partido) => {
+        queryClient.invalidateQueries({ queryKey: ['/api/partidos/mis'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/partidos'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/reservas/mis'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/reservas'] });
         onClose();
         navigate(`/partidos/${partido.id}`);
       },
@@ -126,33 +111,6 @@ export const ReservaPasosModal: React.FC<ReservaPasosModalProps> = ({
         horaInicio,
         horaFin,
       },
-    });
-  };
-
-  const handleProcesarPago = () => {
-    if (!reservaCreada?.id) return;
-    setErrorGeneral(null);
-
-    const payload: any = {
-      tipoPago: metodoPago,
-      monto: precioEstimado || reservaCreada.precioTotal || 0,
-      referencia: referenciaPago,
-    };
-
-    if (metodoPago === 'TARJETA') {
-      payload.marca = marcaTarjeta;
-      payload.ultimosCuatro = ultimosCuatro;
-    } else if (metodoPago === 'BILLETERA') {
-      payload.proveedor = 'Yape';
-      payload.numeroOperacion = referenciaPago;
-    } else if (metodoPago === 'TRANSFERENCIA') {
-      payload.banco = 'BCP';
-      payload.codigoOperacion = referenciaPago;
-    }
-
-    pagarMutation.mutate({
-      id: reservaCreada.id,
-      data: payload,
     });
   };
 
@@ -351,80 +309,23 @@ export const ReservaPasosModal: React.FC<ReservaPasosModalProps> = ({
         )}
 
         {/* CONTENIDO DEL PASO 3: PAGO SIMULADO */}
-        {pasoActual === 3 && (
+        {pasoActual === 3 && reservaCreada && (
           <div className="space-y-4">
             <div className="p-3 bg-turf-50 rounded-xl border border-turf-200 text-xs text-turf-900 flex items-center justify-between">
-              <span>Reserva #{reservaCreada?.codigo || reservaCreada?.id} generada</span>
+              <span>Reserva #{reservaCreada.codigo || reservaCreada.id} generada</span>
               <StatusBadge status="PENDIENTE" size="sm" />
             </div>
 
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-navy-700 uppercase tracking-wider block">
-                Selecciona Método de Pago Simulado
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'BILLETERA', label: 'Yape / Plin', icon: Smartphone },
-                  { id: 'TARJETA', label: 'Tarjeta Débito/Crédito', icon: CreditCard },
-                  { id: 'TRANSFERENCIA', label: 'Transferencia BCP', icon: Landmark },
-                ].map((m) => {
-                  const Icon = m.icon;
-                  const selected = metodoPago === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setMetodoPago(m.id as any)}
-                      className={`p-3 rounded-xl border text-xs font-semibold flex flex-col items-center gap-2 transition ${
-                        selected
-                          ? 'bg-turf-50 border-turf-600 text-turf-900 shadow-sm'
-                          : 'bg-white border-navy-200 text-navy-700 hover:bg-navy-50'
-                      }`}
-                    >
-                      <Icon className={`w-5 h-5 ${selected ? 'text-turf-600' : 'text-navy-400'}`} />
-                      <span className="text-center">{m.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {metodoPago === 'BILLETERA' && (
-              <div className="p-4 bg-navy-50 rounded-2xl border border-navy-200 text-xs space-y-2">
-                <p className="text-navy-600">Simulación de pago instantáneo vía billetera móvil:</p>
-                <div className="flex items-center justify-between font-mono font-bold text-navy-900">
-                  <span>Número de Operación:</span>
-                  <span>{referenciaPago}</span>
-                </div>
-              </div>
-            )}
-
-            {metodoPago === 'TARJETA' && (
-              <div className="p-4 bg-navy-50 rounded-2xl border border-navy-200 text-xs space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-navy-600">Tarjeta Simulación:</span>
-                  <strong className="text-navy-900">{marcaTarjeta} ···· {ultimosCuatro}</strong>
-                </div>
-              </div>
-            )}
-
-            <div className="flex justify-between items-center pt-2">
-              <div>
-                <span className="text-xs text-navy-500 block">Monto a debitar</span>
-                <span className="font-display font-extrabold text-base text-navy-950">
-                  S/. {precioEstimado.toFixed(2)}
-                </span>
-              </div>
-              <Button
-                variant="lime"
-                size="md"
-                onClick={handleProcesarPago}
-                isLoading={pagarMutation.isPending}
-                icon={<CheckCircle2 className="w-4 h-4" />}
-              >
-                Pagar S/. {precioEstimado.toFixed(2)}
-              </Button>
-            </div>
+            <PasarelaSimuladaPanel
+              reserva={reservaCreada}
+              onPagoExitoso={(data) => {
+                setReservaCreada(data);
+                setErrorGeneral(null);
+                setPasoActual(4);
+                onRefreshDisponibilidad();
+              }}
+              textoBotonExito="Ver Confirmación Final"
+            />
           </div>
         )}
 

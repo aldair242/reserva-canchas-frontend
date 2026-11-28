@@ -30,31 +30,52 @@ import type {
   AtribuirRequest,
   AuthResponse,
   BloqueoCanchaRequest,
+  CalibrarPantalla200,
+  CalibrarPantallaBody,
   CancelarRequest,
   CanchaRequest,
   CanchaResponse,
   ClipDetalleResponse,
   ClipResponse,
+  ConectarDispositivo200,
   Crear2Params,
   CrearAdminSedeRequest,
   DeteccionYoloRequest,
+  DetenerGrabacionManual200,
+  DetenerTracker200,
   DisponibilidadParams,
   DisponibilidadResponse,
   DispositivoRegistroResponse,
   DispositivoResponse,
   EstadisticaResponse,
+  Estado200,
+  EstadoDispositivo200,
+  EstadoGrabacion200,
+  EstadoTracker200,
   EventoRequest,
   EventoResponse,
   EventoSensorRequest,
+  GenerarTicket200,
+  GenerarTicketParams,
+  GenerarTicketStream200,
+  GenerarTicketStreamParams,
+  IniciarGrabacionManual200,
+  IniciarTracker200,
+  IniciarTrackerParams,
   InvitacionResponse,
   JugadorResponse,
   LatidoRequest,
   LatidoResponse,
+  ListarCamarasDetectadas200,
   ListarReservasPorSedeParams,
   ListarTodas1Params,
+  ListarTodosParams,
   LoginRequest,
+  ManifiestoGrabacion200,
+  ObtenerCalibracion200,
   ObtenerEnlaceReclamo200,
   ObtenerEstadisticasParams,
+  PagePartidoResponse,
   PagoRequest,
   ParticipanteRequest,
   ParticipanteResponse,
@@ -70,7 +91,12 @@ import type {
   SedeRequest,
   SedeResponse,
   ServirArchivoParams,
-  UnirsePartidoRequest
+  SseEmitter,
+  StreamEventosParams,
+  UnirsePartidoRequest,
+  YapeComprobacionRequest,
+  YapeComprobacionResponse,
+  YapeQrResponse
 } from './model';
 
 import { customInstance } from '../lib/api-client';
@@ -1367,6 +1393,134 @@ export const useProcesarDeteccionCamara = <TError = ErrorType<EventoResponse>,
     }
     
 /**
+ * @summary Iniciar bucle de detección YOLO y seguimiento de balón para un partido
+ */
+export const iniciarTracker = (
+    partidoId: number,
+    params?: IniciarTrackerParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<IniciarTracker200>(
+      {url: `/api/sensores/tracker/${partidoId}/iniciar`, method: 'POST',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+export const getIniciarTrackerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof iniciarTracker>>, TError,{partidoId: number;params?: IniciarTrackerParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof iniciarTracker>>, TError,{partidoId: number;params?: IniciarTrackerParams}, TContext> => {
+
+const mutationKey = ['iniciarTracker'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof iniciarTracker>>, {partidoId: number;params?: IniciarTrackerParams}> = (props) => {
+          const {partidoId,params} = props ?? {};
+
+          return  iniciarTracker(partidoId,params,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IniciarTrackerMutationResult = NonNullable<Awaited<ReturnType<typeof iniciarTracker>>>
+    
+    export type IniciarTrackerMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Iniciar bucle de detección YOLO y seguimiento de balón para un partido
+ */
+export const useIniciarTracker = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof iniciarTracker>>, TError,{partidoId: number;params?: IniciarTrackerParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof iniciarTracker>>,
+        TError,
+        {partidoId: number;params?: IniciarTrackerParams},
+        TContext
+      > => {
+
+      const mutationOptions = getIniciarTrackerMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
+ * @summary Detener bucle de detección YOLO
+ */
+export const detenerTracker = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<DetenerTracker200>(
+      {url: `/api/sensores/tracker/detener`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getDetenerTrackerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof detenerTracker>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof detenerTracker>>, TError,void, TContext> => {
+
+const mutationKey = ['detenerTracker'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof detenerTracker>>, void> = () => {
+          
+
+          return  detenerTracker(requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DetenerTrackerMutationResult = NonNullable<Awaited<ReturnType<typeof detenerTracker>>>
+    
+    export type DetenerTrackerMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Detener bucle de detección YOLO
+ */
+export const useDetenerTracker = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof detenerTracker>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof detenerTracker>>,
+        TError,
+        void,
+        TContext
+      > => {
+
+      const mutationOptions = getDetenerTrackerMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
  * Actualiza la marca temporal de ultimo latido del dispositivo para monitorear su estado en linea. Requiere codigoSensor y claveApi.
  * @summary Registrar latido de vida de un dispositivo
  */
@@ -1433,6 +1587,132 @@ export const useRegistrarLatido = <TError = ErrorType<LatidoResponse>,
     }
     
 /**
+ * @summary Control manual: Iniciar grabación segmentada para un partido
+ */
+export const iniciarGrabacionManual = (
+    partidoId: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<IniciarGrabacionManual200>(
+      {url: `/api/sensores/grabaciones/partidos/${partidoId}/iniciar`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getIniciarGrabacionManualMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof iniciarGrabacionManual>>, TError,{partidoId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof iniciarGrabacionManual>>, TError,{partidoId: number}, TContext> => {
+
+const mutationKey = ['iniciarGrabacionManual'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof iniciarGrabacionManual>>, {partidoId: number}> = (props) => {
+          const {partidoId} = props ?? {};
+
+          return  iniciarGrabacionManual(partidoId,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IniciarGrabacionManualMutationResult = NonNullable<Awaited<ReturnType<typeof iniciarGrabacionManual>>>
+    
+    export type IniciarGrabacionManualMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Control manual: Iniciar grabación segmentada para un partido
+ */
+export const useIniciarGrabacionManual = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof iniciarGrabacionManual>>, TError,{partidoId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof iniciarGrabacionManual>>,
+        TError,
+        {partidoId: number},
+        TContext
+      > => {
+
+      const mutationOptions = getIniciarGrabacionManualMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
+ * @summary Control manual: Detener grabación segmentada para un partido
+ */
+export const detenerGrabacionManual = (
+    partidoId: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<DetenerGrabacionManual200>(
+      {url: `/api/sensores/grabaciones/partidos/${partidoId}/detener`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getDetenerGrabacionManualMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof detenerGrabacionManual>>, TError,{partidoId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof detenerGrabacionManual>>, TError,{partidoId: number}, TContext> => {
+
+const mutationKey = ['detenerGrabacionManual'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof detenerGrabacionManual>>, {partidoId: number}> = (props) => {
+          const {partidoId} = props ?? {};
+
+          return  detenerGrabacionManual(partidoId,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DetenerGrabacionManualMutationResult = NonNullable<Awaited<ReturnType<typeof detenerGrabacionManual>>>
+    
+    export type DetenerGrabacionManualMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Control manual: Detener grabación segmentada para un partido
+ */
+export const useDetenerGrabacionManual = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof detenerGrabacionManual>>, TError,{partidoId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof detenerGrabacionManual>>,
+        TError,
+        {partidoId: number},
+        TContext
+      > => {
+
+      const mutationOptions = getDetenerGrabacionManualMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
  * Valida las credenciales de sensor (codigoSensor y claveApi), detecta el partido EN_JUEGO en esa cancha, registra el Gol en estado PENDIENTE_ATRIBUCION y dispara de forma asincrona la generacion del clip de video.
  * @summary Registrar evento de gol desde un sensor de arco
  */
@@ -1494,6 +1774,293 @@ export const useRegistrarEvento = <TError = ErrorType<EventoResponse>,
       > => {
 
       const mutationOptions = getRegistrarEventoMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
+ * @summary Generar un ticket efímero de propósito único para streaming sin exponer JWT
+ */
+export const generarTicketStream = (
+    camaraId: number,
+    params?: GenerarTicketStreamParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GenerarTicketStream200>(
+      {url: `/api/sensores/camaras/${camaraId}/ticket-stream`, method: 'POST',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+export const getGenerarTicketStreamMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generarTicketStream>>, TError,{camaraId: number;params?: GenerarTicketStreamParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof generarTicketStream>>, TError,{camaraId: number;params?: GenerarTicketStreamParams}, TContext> => {
+
+const mutationKey = ['generarTicketStream'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generarTicketStream>>, {camaraId: number;params?: GenerarTicketStreamParams}> = (props) => {
+          const {camaraId,params} = props ?? {};
+
+          return  generarTicketStream(camaraId,params,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerarTicketStreamMutationResult = NonNullable<Awaited<ReturnType<typeof generarTicketStream>>>
+    
+    export type GenerarTicketStreamMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generar un ticket efímero de propósito único para streaming sin exponer JWT
+ */
+export const useGenerarTicketStream = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generarTicketStream>>, TError,{camaraId: number;params?: GenerarTicketStreamParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof generarTicketStream>>,
+        TError,
+        {camaraId: number;params?: GenerarTicketStreamParams},
+        TContext
+      > => {
+
+      const mutationOptions = getGenerarTicketStreamMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
+ * @summary Vincular y activar un dispositivo de captura físico (índice o URL) en el detector
+ */
+export const conectarDispositivo = (
+    camaraId: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<ConectarDispositivo200>(
+      {url: `/api/sensores/camaras/${camaraId}/conectar-dispositivo`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getConectarDispositivoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof conectarDispositivo>>, TError,{camaraId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof conectarDispositivo>>, TError,{camaraId: number}, TContext> => {
+
+const mutationKey = ['conectarDispositivo'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof conectarDispositivo>>, {camaraId: number}> = (props) => {
+          const {camaraId} = props ?? {};
+
+          return  conectarDispositivo(camaraId,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConectarDispositivoMutationResult = NonNullable<Awaited<ReturnType<typeof conectarDispositivo>>>
+    
+    export type ConectarDispositivoMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Vincular y activar un dispositivo de captura físico (índice o URL) en el detector
+ */
+export const useConectarDispositivo = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof conectarDispositivo>>, TError,{camaraId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof conectarDispositivo>>,
+        TError,
+        {camaraId: number},
+        TContext
+      > => {
+
+      const mutationOptions = getConectarDispositivoMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
+ * @summary Obtener configuración de calibración de perspectiva y arcos de la cancha
+ */
+export const obtenerCalibracion = (
+    canchaId: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<ObtenerCalibracion200>(
+      {url: `/api/sensores/calibracion/${canchaId}`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getObtenerCalibracionQueryKey = (canchaId?: number,) => {
+    return [
+    `/api/sensores/calibracion/${canchaId}`
+    ] as const;
+    }
+
+    
+export const getObtenerCalibracionQueryOptions = <TData = Awaited<ReturnType<typeof obtenerCalibracion>>, TError = ErrorType<unknown>>(canchaId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof obtenerCalibracion>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getObtenerCalibracionQueryKey(canchaId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof obtenerCalibracion>>> = ({ signal }) => obtenerCalibracion(canchaId, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(canchaId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof obtenerCalibracion>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type ObtenerCalibracionQueryResult = NonNullable<Awaited<ReturnType<typeof obtenerCalibracion>>>
+export type ObtenerCalibracionQueryError = ErrorType<unknown>
+
+
+export function useObtenerCalibracion<TData = Awaited<ReturnType<typeof obtenerCalibracion>>, TError = ErrorType<unknown>>(
+ canchaId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof obtenerCalibracion>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof obtenerCalibracion>>,
+          TError,
+          Awaited<ReturnType<typeof obtenerCalibracion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useObtenerCalibracion<TData = Awaited<ReturnType<typeof obtenerCalibracion>>, TError = ErrorType<unknown>>(
+ canchaId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof obtenerCalibracion>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof obtenerCalibracion>>,
+          TError,
+          Awaited<ReturnType<typeof obtenerCalibracion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useObtenerCalibracion<TData = Awaited<ReturnType<typeof obtenerCalibracion>>, TError = ErrorType<unknown>>(
+ canchaId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof obtenerCalibracion>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Obtener configuración de calibración de perspectiva y arcos de la cancha
+ */
+
+export function useObtenerCalibracion<TData = Awaited<ReturnType<typeof obtenerCalibracion>>, TError = ErrorType<unknown>>(
+ canchaId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof obtenerCalibracion>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getObtenerCalibracionQueryOptions(canchaId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Calibrar perspectiva de la pantalla del celular y arcos para una cancha
+ */
+export const calibrarPantalla = (
+    canchaId: number,
+    calibrarPantallaBody: BodyType<CalibrarPantallaBody>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<CalibrarPantalla200>(
+      {url: `/api/sensores/calibracion/${canchaId}`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: calibrarPantallaBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getCalibrarPantallaMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calibrarPantalla>>, TError,{canchaId: number;data: BodyType<CalibrarPantallaBody>}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof calibrarPantalla>>, TError,{canchaId: number;data: BodyType<CalibrarPantallaBody>}, TContext> => {
+
+const mutationKey = ['calibrarPantalla'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof calibrarPantalla>>, {canchaId: number;data: BodyType<CalibrarPantallaBody>}> = (props) => {
+          const {canchaId,data} = props ?? {};
+
+          return  calibrarPantalla(canchaId,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CalibrarPantallaMutationResult = NonNullable<Awaited<ReturnType<typeof calibrarPantalla>>>
+    export type CalibrarPantallaMutationBody = BodyType<CalibrarPantallaBody>
+    export type CalibrarPantallaMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Calibrar perspectiva de la pantalla del celular y arcos para una cancha
+ */
+export const useCalibrarPantalla = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof calibrarPantalla>>, TError,{canchaId: number;data: BodyType<CalibrarPantallaBody>}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof calibrarPantalla>>,
+        TError,
+        {canchaId: number;data: BodyType<CalibrarPantallaBody>},
+        TContext
+      > => {
+
+      const mutationOptions = getCalibrarPantallaMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }
@@ -1725,6 +2292,137 @@ export const useCrear1 = <TError = ErrorType<ReservaResponse>,
     }
     
 /**
+ * Genera un QR PNG real en Base64 con el monto calculado en el servidor y una referencia única.
+ * @summary Generar código QR Yape para pagar una reserva
+ */
+export const generarQrYape = (
+    id: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<YapeQrResponse>(
+      {url: `/api/reservas/${id}/yape/qr`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getGenerarQrYapeMutationOptions = <TError = ErrorType<YapeQrResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generarQrYape>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof generarQrYape>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['generarQrYape'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generarQrYape>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  generarQrYape(id,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerarQrYapeMutationResult = NonNullable<Awaited<ReturnType<typeof generarQrYape>>>
+    
+    export type GenerarQrYapeMutationError = ErrorType<YapeQrResponse>
+
+    /**
+ * @summary Generar código QR Yape para pagar una reserva
+ */
+export const useGenerarQrYape = <TError = ErrorType<YapeQrResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generarQrYape>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof generarQrYape>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+
+      const mutationOptions = getGenerarQrYapeMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
+ * Valida el número de operación Yape contra la pasarela, registra el pago y confirma la reserva.
+ * @summary Comprobar pago Yape realizado
+ */
+export const comprobarPagoYape = (
+    id: number,
+    yapeComprobacionRequest: BodyType<YapeComprobacionRequest>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<YapeComprobacionResponse>(
+      {url: `/api/reservas/${id}/yape/comprobar`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: yapeComprobacionRequest, signal
+    },
+      options);
+    }
+  
+
+
+export const getComprobarPagoYapeMutationOptions = <TError = ErrorType<YapeComprobacionResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof comprobarPagoYape>>, TError,{id: number;data: BodyType<YapeComprobacionRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof comprobarPagoYape>>, TError,{id: number;data: BodyType<YapeComprobacionRequest>}, TContext> => {
+
+const mutationKey = ['comprobarPagoYape'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof comprobarPagoYape>>, {id: number;data: BodyType<YapeComprobacionRequest>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  comprobarPagoYape(id,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ComprobarPagoYapeMutationResult = NonNullable<Awaited<ReturnType<typeof comprobarPagoYape>>>
+    export type ComprobarPagoYapeMutationBody = BodyType<YapeComprobacionRequest>
+    export type ComprobarPagoYapeMutationError = ErrorType<YapeComprobacionResponse>
+
+    /**
+ * @summary Comprobar pago Yape realizado
+ */
+export const useComprobarPagoYape = <TError = ErrorType<YapeComprobacionResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof comprobarPagoYape>>, TError,{id: number;data: BodyType<YapeComprobacionRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof comprobarPagoYape>>,
+        TError,
+        {id: number;data: BodyType<YapeComprobacionRequest>},
+        TContext
+      > => {
+
+      const mutationOptions = getComprobarPagoYapeMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
  * Registra y procesa el pago segun la modalidad elegida (tarjeta, billetera, transferencia o efectivo).
  * @summary Pagar una reserva propia
  */
@@ -1791,6 +2489,165 @@ export const usePagar = <TError = ErrorType<ReservaResponse>,
       return useMutation(mutationOptions, queryClient);
     }
     
+/**
+ * @summary Generar un ticket efímero de propósito único para conexión SSE sin exponer JWT en URL
+ */
+export const generarTicket = (
+    params?: GenerarTicketParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GenerarTicket200>(
+      {url: `/api/realtime/ticket`, method: 'POST',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+export const getGenerarTicketMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generarTicket>>, TError,{params?: GenerarTicketParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof generarTicket>>, TError,{params?: GenerarTicketParams}, TContext> => {
+
+const mutationKey = ['generarTicket'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generarTicket>>, {params?: GenerarTicketParams}> = (props) => {
+          const {params} = props ?? {};
+
+          return  generarTicket(params,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerarTicketMutationResult = NonNullable<Awaited<ReturnType<typeof generarTicket>>>
+    
+    export type GenerarTicketMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generar un ticket efímero de propósito único para conexión SSE sin exponer JWT en URL
+ */
+export const useGenerarTicket = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generarTicket>>, TError,{params?: GenerarTicketParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof generarTicket>>,
+        TError,
+        {params?: GenerarTicketParams},
+        TContext
+      > => {
+
+      const mutationOptions = getGenerarTicketMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
+ * Permite a los administradores consultar partidos con filtros opcionales por sede, fecha y estado, con soporte de paginación.
+ * @summary Listar partidos para panel administrativo
+ */
+export const listarTodos = (
+    params?: ListarTodosParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PagePartidoResponse>(
+      {url: `/api/partidos`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getListarTodosQueryKey = (params?: ListarTodosParams,) => {
+    return [
+    `/api/partidos`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getListarTodosQueryOptions = <TData = Awaited<ReturnType<typeof listarTodos>>, TError = ErrorType<PagePartidoResponse>>(params?: ListarTodosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarTodosQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarTodos>>> = ({ signal }) => listarTodos(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarTodos>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type ListarTodosQueryResult = NonNullable<Awaited<ReturnType<typeof listarTodos>>>
+export type ListarTodosQueryError = ErrorType<PagePartidoResponse>
+
+
+export function useListarTodos<TData = Awaited<ReturnType<typeof listarTodos>>, TError = ErrorType<PagePartidoResponse>>(
+ params: undefined |  ListarTodosParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarTodos>>,
+          TError,
+          Awaited<ReturnType<typeof listarTodos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListarTodos<TData = Awaited<ReturnType<typeof listarTodos>>, TError = ErrorType<PagePartidoResponse>>(
+ params?: ListarTodosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarTodos>>,
+          TError,
+          Awaited<ReturnType<typeof listarTodos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListarTodos<TData = Awaited<ReturnType<typeof listarTodos>>, TError = ErrorType<PagePartidoResponse>>(
+ params?: ListarTodosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Listar partidos para panel administrativo
+ */
+
+export function useListarTodos<TData = Awaited<ReturnType<typeof listarTodos>>, TError = ErrorType<PagePartidoResponse>>(
+ params?: ListarTodosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getListarTodosQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
 /**
  * Genera el registro del partido, asigna el token de invitacion y prepara las listas de participantes.
  * @summary Crear un partido a partir de una reserva confirmada y pagada
@@ -2998,6 +3855,471 @@ export const useCrearAdministradorSede = <TError = ErrorType<AdministradorSedeRe
     }
     
 /**
+ * @summary Consultar métricas de inferencia YOLO, balón y goles detectados
+ */
+export const estadoTracker = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<EstadoTracker200>(
+      {url: `/api/sensores/tracker/estado`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getEstadoTrackerQueryKey = () => {
+    return [
+    `/api/sensores/tracker/estado`
+    ] as const;
+    }
+
+    
+export const getEstadoTrackerQueryOptions = <TData = Awaited<ReturnType<typeof estadoTracker>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoTracker>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getEstadoTrackerQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof estadoTracker>>> = ({ signal }) => estadoTracker(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof estadoTracker>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type EstadoTrackerQueryResult = NonNullable<Awaited<ReturnType<typeof estadoTracker>>>
+export type EstadoTrackerQueryError = ErrorType<unknown>
+
+
+export function useEstadoTracker<TData = Awaited<ReturnType<typeof estadoTracker>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoTracker>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof estadoTracker>>,
+          TError,
+          Awaited<ReturnType<typeof estadoTracker>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useEstadoTracker<TData = Awaited<ReturnType<typeof estadoTracker>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoTracker>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof estadoTracker>>,
+          TError,
+          Awaited<ReturnType<typeof estadoTracker>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useEstadoTracker<TData = Awaited<ReturnType<typeof estadoTracker>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoTracker>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Consultar métricas de inferencia YOLO, balón y goles detectados
+ */
+
+export function useEstadoTracker<TData = Awaited<ReturnType<typeof estadoTracker>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoTracker>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getEstadoTrackerQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Consultar manifiesto JSON de segmentos grabados y tramos sin video
+ */
+export const manifiestoGrabacion = (
+    partidoId: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<ManifiestoGrabacion200>(
+      {url: `/api/sensores/grabaciones/partidos/${partidoId}/manifiesto`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getManifiestoGrabacionQueryKey = (partidoId?: number,) => {
+    return [
+    `/api/sensores/grabaciones/partidos/${partidoId}/manifiesto`
+    ] as const;
+    }
+
+    
+export const getManifiestoGrabacionQueryOptions = <TData = Awaited<ReturnType<typeof manifiestoGrabacion>>, TError = ErrorType<unknown>>(partidoId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manifiestoGrabacion>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getManifiestoGrabacionQueryKey(partidoId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof manifiestoGrabacion>>> = ({ signal }) => manifiestoGrabacion(partidoId, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(partidoId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof manifiestoGrabacion>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type ManifiestoGrabacionQueryResult = NonNullable<Awaited<ReturnType<typeof manifiestoGrabacion>>>
+export type ManifiestoGrabacionQueryError = ErrorType<unknown>
+
+
+export function useManifiestoGrabacion<TData = Awaited<ReturnType<typeof manifiestoGrabacion>>, TError = ErrorType<unknown>>(
+ partidoId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof manifiestoGrabacion>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manifiestoGrabacion>>,
+          TError,
+          Awaited<ReturnType<typeof manifiestoGrabacion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useManifiestoGrabacion<TData = Awaited<ReturnType<typeof manifiestoGrabacion>>, TError = ErrorType<unknown>>(
+ partidoId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manifiestoGrabacion>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof manifiestoGrabacion>>,
+          TError,
+          Awaited<ReturnType<typeof manifiestoGrabacion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useManifiestoGrabacion<TData = Awaited<ReturnType<typeof manifiestoGrabacion>>, TError = ErrorType<unknown>>(
+ partidoId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manifiestoGrabacion>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Consultar manifiesto JSON de segmentos grabados y tramos sin video
+ */
+
+export function useManifiestoGrabacion<TData = Awaited<ReturnType<typeof manifiestoGrabacion>>, TError = ErrorType<unknown>>(
+ partidoId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof manifiestoGrabacion>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getManifiestoGrabacionQueryOptions(partidoId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Consultar estado de escritura y segmentos de grabación para un partido
+ */
+export const estadoGrabacion = (
+    partidoId: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<EstadoGrabacion200>(
+      {url: `/api/sensores/grabaciones/partidos/${partidoId}/estado`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getEstadoGrabacionQueryKey = (partidoId?: number,) => {
+    return [
+    `/api/sensores/grabaciones/partidos/${partidoId}/estado`
+    ] as const;
+    }
+
+    
+export const getEstadoGrabacionQueryOptions = <TData = Awaited<ReturnType<typeof estadoGrabacion>>, TError = ErrorType<unknown>>(partidoId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoGrabacion>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getEstadoGrabacionQueryKey(partidoId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof estadoGrabacion>>> = ({ signal }) => estadoGrabacion(partidoId, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(partidoId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof estadoGrabacion>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type EstadoGrabacionQueryResult = NonNullable<Awaited<ReturnType<typeof estadoGrabacion>>>
+export type EstadoGrabacionQueryError = ErrorType<unknown>
+
+
+export function useEstadoGrabacion<TData = Awaited<ReturnType<typeof estadoGrabacion>>, TError = ErrorType<unknown>>(
+ partidoId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoGrabacion>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof estadoGrabacion>>,
+          TError,
+          Awaited<ReturnType<typeof estadoGrabacion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useEstadoGrabacion<TData = Awaited<ReturnType<typeof estadoGrabacion>>, TError = ErrorType<unknown>>(
+ partidoId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoGrabacion>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof estadoGrabacion>>,
+          TError,
+          Awaited<ReturnType<typeof estadoGrabacion>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useEstadoGrabacion<TData = Awaited<ReturnType<typeof estadoGrabacion>>, TError = ErrorType<unknown>>(
+ partidoId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoGrabacion>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Consultar estado de escritura y segmentos de grabación para un partido
+ */
+
+export function useEstadoGrabacion<TData = Awaited<ReturnType<typeof estadoGrabacion>>, TError = ErrorType<unknown>>(
+ partidoId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoGrabacion>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getEstadoGrabacionQueryOptions(partidoId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Consultar estado del flujo de video en vivo (FPS, conexión, caídas)
+ */
+export const estadoDispositivo = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<EstadoDispositivo200>(
+      {url: `/api/sensores/camaras/estado-dispositivo`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getEstadoDispositivoQueryKey = () => {
+    return [
+    `/api/sensores/camaras/estado-dispositivo`
+    ] as const;
+    }
+
+    
+export const getEstadoDispositivoQueryOptions = <TData = Awaited<ReturnType<typeof estadoDispositivo>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoDispositivo>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getEstadoDispositivoQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof estadoDispositivo>>> = ({ signal }) => estadoDispositivo(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof estadoDispositivo>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type EstadoDispositivoQueryResult = NonNullable<Awaited<ReturnType<typeof estadoDispositivo>>>
+export type EstadoDispositivoQueryError = ErrorType<unknown>
+
+
+export function useEstadoDispositivo<TData = Awaited<ReturnType<typeof estadoDispositivo>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoDispositivo>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof estadoDispositivo>>,
+          TError,
+          Awaited<ReturnType<typeof estadoDispositivo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useEstadoDispositivo<TData = Awaited<ReturnType<typeof estadoDispositivo>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoDispositivo>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof estadoDispositivo>>,
+          TError,
+          Awaited<ReturnType<typeof estadoDispositivo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useEstadoDispositivo<TData = Awaited<ReturnType<typeof estadoDispositivo>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoDispositivo>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Consultar estado del flujo de video en vivo (FPS, conexión, caídas)
+ */
+
+export function useEstadoDispositivo<TData = Awaited<ReturnType<typeof estadoDispositivo>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estadoDispositivo>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getEstadoDispositivoQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Listar cámaras físicas detectadas por el servicio detector en Windows
+ */
+export const listarCamarasDetectadas = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<ListarCamarasDetectadas200>(
+      {url: `/api/sensores/camaras/detectadas`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getListarCamarasDetectadasQueryKey = () => {
+    return [
+    `/api/sensores/camaras/detectadas`
+    ] as const;
+    }
+
+    
+export const getListarCamarasDetectadasQueryOptions = <TData = Awaited<ReturnType<typeof listarCamarasDetectadas>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarCamarasDetectadas>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListarCamarasDetectadasQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarCamarasDetectadas>>> = ({ signal }) => listarCamarasDetectadas(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarCamarasDetectadas>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type ListarCamarasDetectadasQueryResult = NonNullable<Awaited<ReturnType<typeof listarCamarasDetectadas>>>
+export type ListarCamarasDetectadasQueryError = ErrorType<unknown>
+
+
+export function useListarCamarasDetectadas<TData = Awaited<ReturnType<typeof listarCamarasDetectadas>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarCamarasDetectadas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarCamarasDetectadas>>,
+          TError,
+          Awaited<ReturnType<typeof listarCamarasDetectadas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListarCamarasDetectadas<TData = Awaited<ReturnType<typeof listarCamarasDetectadas>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarCamarasDetectadas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listarCamarasDetectadas>>,
+          TError,
+          Awaited<ReturnType<typeof listarCamarasDetectadas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useListarCamarasDetectadas<TData = Awaited<ReturnType<typeof listarCamarasDetectadas>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarCamarasDetectadas>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Listar cámaras físicas detectadas por el servicio detector en Windows
+ */
+
+export function useListarCamarasDetectadas<TData = Awaited<ReturnType<typeof listarCamarasDetectadas>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarCamarasDetectadas>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getListarCamarasDetectadasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
  * Retorna las reservas de todas las canchas de la sede en la fecha indicada. Solo para su Administrador de Sede o ADMIN.
  * @summary Listar reservas de una sede por fecha
  */
@@ -3275,6 +4597,193 @@ export function useListarMisReservas<TData = Awaited<ReturnType<typeof listarMis
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
 
   const queryOptions = getListarMisReservasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Canal de Server-Sent Events en tiempo real protegido con ticket temporal de un solo uso
+ */
+export const streamEventos = (
+    params: StreamEventosParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<SseEmitter>(
+      {url: `/api/realtime/stream`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getStreamEventosQueryKey = (params?: StreamEventosParams,) => {
+    return [
+    `/api/realtime/stream`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getStreamEventosQueryOptions = <TData = Awaited<ReturnType<typeof streamEventos>>, TError = ErrorType<unknown>>(params: StreamEventosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamEventos>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStreamEventosQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof streamEventos>>> = ({ signal }) => streamEventos(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof streamEventos>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type StreamEventosQueryResult = NonNullable<Awaited<ReturnType<typeof streamEventos>>>
+export type StreamEventosQueryError = ErrorType<unknown>
+
+
+export function useStreamEventos<TData = Awaited<ReturnType<typeof streamEventos>>, TError = ErrorType<unknown>>(
+ params: StreamEventosParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamEventos>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof streamEventos>>,
+          TError,
+          Awaited<ReturnType<typeof streamEventos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useStreamEventos<TData = Awaited<ReturnType<typeof streamEventos>>, TError = ErrorType<unknown>>(
+ params: StreamEventosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamEventos>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof streamEventos>>,
+          TError,
+          Awaited<ReturnType<typeof streamEventos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useStreamEventos<TData = Awaited<ReturnType<typeof streamEventos>>, TError = ErrorType<unknown>>(
+ params: StreamEventosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamEventos>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Canal de Server-Sent Events en tiempo real protegido con ticket temporal de un solo uso
+ */
+
+export function useStreamEventos<TData = Awaited<ReturnType<typeof streamEventos>>, TError = ErrorType<unknown>>(
+ params: StreamEventosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamEventos>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getStreamEventosQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+
+/**
+ * @summary Consultar cantidad de clientes conectados al canal SSE
+ */
+export const estado = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<Estado200>(
+      {url: `/api/realtime/estado`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getEstadoQueryKey = () => {
+    return [
+    `/api/realtime/estado`
+    ] as const;
+    }
+
+    
+export const getEstadoQueryOptions = <TData = Awaited<ReturnType<typeof estado>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estado>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getEstadoQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof estado>>> = ({ signal }) => estado(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof estado>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+}
+
+export type EstadoQueryResult = NonNullable<Awaited<ReturnType<typeof estado>>>
+export type EstadoQueryError = ErrorType<unknown>
+
+
+export function useEstado<TData = Awaited<ReturnType<typeof estado>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof estado>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof estado>>,
+          TError,
+          Awaited<ReturnType<typeof estado>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useEstado<TData = Awaited<ReturnType<typeof estado>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estado>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof estado>>,
+          TError,
+          Awaited<ReturnType<typeof estado>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+export function useEstado<TData = Awaited<ReturnType<typeof estado>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estado>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
+/**
+ * @summary Consultar cantidad de clientes conectados al canal SSE
+ */
+
+export function useEstado<TData = Awaited<ReturnType<typeof estado>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof estado>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
+
+  const queryOptions = getEstadoQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
 
@@ -3668,7 +5177,7 @@ export function useListarMisPartidos<TData = Awaited<ReturnType<typeof listarMis
  * Retorna la lista de todos los jugadores activos registrados en la plataforma.
  * @summary Listar todos los jugadores
  */
-export const listarTodos = (
+export const listarTodos1 = (
     
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -3683,69 +5192,69 @@ export const listarTodos = (
 
 
 
-export const getListarTodosQueryKey = () => {
+export const getListarTodos1QueryKey = () => {
     return [
     `/api/jugadores`
     ] as const;
     }
 
     
-export const getListarTodosQueryOptions = <TData = Awaited<ReturnType<typeof listarTodos>>, TError = ErrorType<JugadorResponse[]>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getListarTodos1QueryOptions = <TData = Awaited<ReturnType<typeof listarTodos1>>, TError = ErrorType<JugadorResponse[]>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListarTodosQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListarTodos1QueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarTodos>>> = ({ signal }) => listarTodos(requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listarTodos1>>> = ({ signal }) => listarTodos1(requestOptions, signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarTodos>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listarTodos1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData> }
 }
 
-export type ListarTodosQueryResult = NonNullable<Awaited<ReturnType<typeof listarTodos>>>
-export type ListarTodosQueryError = ErrorType<JugadorResponse[]>
+export type ListarTodos1QueryResult = NonNullable<Awaited<ReturnType<typeof listarTodos1>>>
+export type ListarTodos1QueryError = ErrorType<JugadorResponse[]>
 
 
-export function useListarTodos<TData = Awaited<ReturnType<typeof listarTodos>>, TError = ErrorType<JugadorResponse[]>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos>>, TError, TData>> & Pick<
+export function useListarTodos1<TData = Awaited<ReturnType<typeof listarTodos1>>, TError = ErrorType<JugadorResponse[]>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos1>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listarTodos>>,
+          Awaited<ReturnType<typeof listarTodos1>>,
           TError,
-          Awaited<ReturnType<typeof listarTodos>>
+          Awaited<ReturnType<typeof listarTodos1>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-export function useListarTodos<TData = Awaited<ReturnType<typeof listarTodos>>, TError = ErrorType<JugadorResponse[]>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos>>, TError, TData>> & Pick<
+export function useListarTodos1<TData = Awaited<ReturnType<typeof listarTodos1>>, TError = ErrorType<JugadorResponse[]>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos1>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listarTodos>>,
+          Awaited<ReturnType<typeof listarTodos1>>,
           TError,
-          Awaited<ReturnType<typeof listarTodos>>
+          Awaited<ReturnType<typeof listarTodos1>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
-export function useListarTodos<TData = Awaited<ReturnType<typeof listarTodos>>, TError = ErrorType<JugadorResponse[]>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useListarTodos1<TData = Awaited<ReturnType<typeof listarTodos1>>, TError = ErrorType<JugadorResponse[]>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> }
 /**
  * @summary Listar todos los jugadores
  */
 
-export function useListarTodos<TData = Awaited<ReturnType<typeof listarTodos>>, TError = ErrorType<JugadorResponse[]>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useListarTodos1<TData = Awaited<ReturnType<typeof listarTodos1>>, TError = ErrorType<JugadorResponse[]>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listarTodos1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> } {
 
-  const queryOptions = getListarTodosQueryOptions(options)
+  const queryOptions = getListarTodos1QueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData> };
 

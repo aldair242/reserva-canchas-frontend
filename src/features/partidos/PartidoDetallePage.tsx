@@ -15,8 +15,11 @@ import {
   useReintentar,
   useRevocarToken,
   useAgregarParticipante,
-  useListarTodos,
+  useListarTodos1,
+  useEstadoGrabacion,
+  useManifiestoGrabacion,
 } from '@/api/endpoints';
+import { useRealtimeStream } from '@/lib/useRealtimeStream';
 import type { PartidoResponse } from '@/api/model/partidoResponse';
 import type { ParticipanteResponse } from '@/api/model/participanteResponse';
 import type { EventoResponse } from '@/api/model/eventoResponse';
@@ -31,6 +34,8 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { QrCodeSvg } from '@/components/ui/QrCodeSvg';
 import { Notification } from '@/components/ui/Notification';
+import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { getApiErrorMessage } from '@/lib/error-utils';
 import {
   Play,
@@ -50,12 +55,13 @@ import {
   PlusCircle,
   ArrowLeft,
   RefreshCw,
+  AlertTriangle,
 } from 'lucide-react';
 
 export const PartidoDetallePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const partidoId = Number(id) || 0;
-  const { rol } = useAuth();
+  const { rol, estaAutenticado } = useAuth();
 
   // Estados de modales
   const [modalIniciar, setModalIniciar] = useState(false);
@@ -122,44 +128,42 @@ export const PartidoDetallePage: React.FC = () => {
     query: { enabled: !!clipActivoId },
   });
 
-  const { data: jugadores = [] } = useListarTodos();
+  const { data: jugadores = [] } = useListarTodos1();
 
-  const DEMO_PARTIDO: PartidoResponse = {
-    id: partidoId || 1,
-    estado: 'EN_JUEGO',
-    nombreEquipoA: 'Galácticos FC',
-    nombreEquipoB: 'Furia Roja',
-    golesEquipoA: 3,
-    golesEquipoB: 2,
-    reservaId: 104,
-    tokenInvitacion: 'INV-DEMO-2026',
-    inicioReal: new Date().toISOString(),
-    participantes: [
-      { id: 101, equipo: 'A', nombreVisible: 'Carlos Gómez', invitado: false },
-      { id: 102, equipo: 'A', nombreVisible: 'Mateo Fernández', invitado: false },
-      { id: 103, equipo: 'A', nombreVisible: 'Diego Ramos (Invitado)', invitado: true },
-      { id: 104, equipo: 'B', nombreVisible: 'Lucas Silva', invitado: false },
-      { id: 105, equipo: 'B', nombreVisible: 'Andrés Torres', invitado: false },
-      { id: 106, equipo: 'B', nombreVisible: 'Juan Morales (Invitado)', invitado: true },
-    ],
-  };
+  const esAdmin = rol === 'ADMIN' || rol === 'ADMIN_SEDE';
 
-  const DEMO_EVENTOS: EventoResponse[] = [
-    { id: 1, tipo: 'GOL', equipo: 'A', minuto: 12, anotadorNombre: 'Carlos Gómez', asistenteNombre: 'Mateo Fernández', estado: 'CONFIRMADO' },
-    { id: 2, tipo: 'GOL', equipo: 'B', minuto: 24, anotadorNombre: 'Lucas Silva', estado: 'CONFIRMADO' },
-    { id: 3, tipo: 'TARJETA_AMARILLA', equipo: 'A', minuto: 31, motivo: 'Falta táctica en medio campo', estado: 'CONFIRMADO' },
-    { id: 4, tipo: 'GOL', equipo: 'A', minuto: 38, estado: 'PENDIENTE_ATRIBUCION', descripcion: 'Detección automática por Sensor de Arco Sur' },
-  ];
+  // Estado real de grabación y manifiesto de tramos sin video (solo ADMIN / ADMIN_SEDE)
+  const { data: estadoGrabacion } = useEstadoGrabacion(partidoId, {
+    query: {
+      enabled: partidoId > 0 && esAdmin,
+      retry: 0,
+      refetchInterval: () => (partido?.estado === 'EN_JUEGO' ? 5000 : false),
+    },
+  });
 
-  const DEMO_CLIPS: ClipResponse[] = [
-    { id: 1, estado: 'LISTO', duracionSegundos: 23, segundosAntes: 15, segundosDespues: 8, urlVideo: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4' },
-    { id: 2, estado: 'PROCESANDO', duracionSegundos: 23, segundosAntes: 15, segundosDespues: 8 },
-    { id: 3, estado: 'ERROR', duracionSegundos: 23, segundosAntes: 15, segundosDespues: 8 },
-  ];
+  const { data: manifiestoGrabacion } = useManifiestoGrabacion(partidoId, {
+    query: {
+      enabled: partidoId > 0 && esAdmin,
+      retry: 0,
+      refetchInterval: () => (partido?.estado === 'EN_JUEGO' ? 10000 : false),
+    },
+  });
 
-  const partidoData = partido || DEMO_PARTIDO;
-  const eventosData = eventos.length > 0 ? eventos : DEMO_EVENTOS;
-  const clipsData = clips.length > 0 ? clips : DEMO_CLIPS;
+  // Actualización inmediata por SSE (gol, marcador, clip)
+  useRealtimeStream({
+    enabled: estaAutenticado && partidoId > 0,
+    onEvent: (ev) => {
+      if (ev.tipo === 'gol' || ev.tipo === 'marcador' || ev.tipo === 'clip') {
+        refetchPartido();
+        refetchEventos();
+        refetchClips();
+      }
+    },
+  });
+
+  const partidoData = partido;
+  const eventosData = eventos;
+  const clipsData = clips;
 
   // Mutations
   const iniciarMutation = useIniciar({
@@ -273,9 +277,7 @@ export const PartidoDetallePage: React.FC = () => {
     },
   });
 
-  const esModoDemo = !partido && (errorPartido || !cargandoPartido);
-
-  const urlInvitacion = `${window.location.origin}/invitaciones/${partidoData.tokenInvitacion || 'INV-DEMO-2026'}`;
+  const urlInvitacion = `${window.location.origin}/invitaciones/${partidoData?.tokenInvitacion || ''}`;
 
   const copiarEnlace = () => {
     navigator.clipboard.writeText(urlInvitacion);
@@ -334,23 +336,26 @@ export const PartidoDetallePage: React.FC = () => {
     });
   };
 
+  if (cargandoPartido) {
+    return <LoadingSpinner mensaje="Cargando detalles del partido..." />;
+  }
+
+  if (errorPartido || !partidoData) {
+    return (
+      <div className="space-y-4">
+        <ErrorMessage mensaje="No se pudo cargar el partido solicitado." />
+        <Link to="/mis-partidos" className="text-xs font-semibold text-turf-700 hover:underline">
+          ← Volver a Mis Partidos
+        </Link>
+      </div>
+    );
+  }
+
   const participantesA = partidoData.participantes?.filter((p) => p.equipo === 'A') || [];
   const participantesB = partidoData.participantes?.filter((p) => p.equipo === 'B') || [];
 
   return (
     <div className="space-y-8 pb-16">
-      {/* Notificación flotante de feedback */}
-      {esModoDemo && (
-        <div className="p-3.5 rounded-2xl bg-navy-900 border border-navy-800 text-white text-xs flex items-center justify-between shadow-sm">
-          <div className="flex items-center gap-2">
-            <StatusBadge status="SIMULADO" size="sm" />
-            <span className="text-navy-300">
-              Visualizando encuentro en <strong>Modo Demostración</strong> para revisión de interfaz y diseño.
-            </span>
-          </div>
-          <span className="text-[11px] font-mono text-limeAccent-400">Entrega Académica</span>
-        </div>
-      )}
       {notificacion && (
         <Notification
           type={notificacion.tipo}
@@ -471,11 +476,14 @@ export const PartidoDetallePage: React.FC = () => {
             {partidoData.estado === 'EN_JUEGO' && (
               <>
                 <Button
-                  variant="outline"
+                  variant="primary"
                   size="sm"
-                  onClick={() => setModalRegistrarEvento(true)}
-                  className="bg-navy-900 border-navy-700 text-white"
-                  icon={<PlusCircle className="w-3.5 h-3.5 text-turf-400" />}
+                  onClick={() => {
+                    const listaEquipo = eventoEquipo === 'B' ? participantesB : participantesA;
+                    setEventoAnotadorId(listaEquipo[0]?.id ? String(listaEquipo[0].id) : '');
+                    setModalRegistrarEvento(true);
+                  }}
+                  icon={<PlusCircle className="w-3.5 h-3.5" />}
                 >
                   Registrar Evento
                 </Button>
@@ -493,6 +501,63 @@ export const PartidoDetallePage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Estado Real de Grabación y Tramos sin Video */}
+      {(estadoGrabacion || manifiestoGrabacion) && (
+        <Card className="p-4 border border-slate-200 bg-white space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Video className="w-4 h-4 text-navy-700" />
+              <span className="text-xs font-bold text-navy-950">
+                Estado de Grabación Segmentada
+              </span>
+              {estadoGrabacion?.escribiendo_video ? (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-turf-50 text-turf-700 border border-turf-200 text-[11px] font-bold">
+                  <span className="w-2 h-2 rounded-full bg-turf-500 animate-pulse" />
+                  Escribiendo video MP4
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-bold">
+                  Grabación detenida
+                </span>
+              )}
+            </div>
+            <span className="text-[11px] font-mono text-slate-500">
+              Segmentos escritos:{' '}
+              <strong className="text-slate-800">
+                {String(estadoGrabacion?.segmentos_escritos ?? 0)}
+              </strong>
+            </span>
+          </div>
+
+          {Array.isArray(manifiestoGrabacion?.tramos_sin_video) &&
+            manifiestoGrabacion.tramos_sin_video.length > 0 && (
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+                <div className="flex items-center gap-1.5 font-bold text-amber-800">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    Tramos sin video detectados ({manifiestoGrabacion.tramos_sin_video.length})
+                  </span>
+                </div>
+                <ul className="space-y-1 pl-5 list-disc text-[11px]">
+                  {(
+                    manifiestoGrabacion.tramos_sin_video as Array<{
+                      inicio?: string;
+                      fin?: string;
+                      motivo?: string;
+                    }>
+                  ).map((tramo, idx) => (
+                    <li key={idx}>
+                      {tramo.inicio ? new Date(tramo.inicio).toLocaleTimeString('es-PE') : '?'} —{' '}
+                      {tramo.fin ? new Date(tramo.fin).toLocaleTimeString('es-PE') : 'en curso'}
+                      {tramo.motivo ? ` (${tramo.motivo})` : ''}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+        </Card>
+      )}
 
       {/* 2. ALINEACIONES Y PARTICIPANTES */}
       <div className="space-y-4">
@@ -628,13 +693,18 @@ export const PartidoDetallePage: React.FC = () => {
 
                     {/* Acciones de Atribución y Confirmación */}
                     <div className="flex items-center gap-2">
-                      {ev.tipo === 'GOL' && (!ev.anotadorId || ev.estado === 'PENDIENTE_ATRIBUCION') && (
+                      {ev.tipo === 'GOL' && ev.estado === 'PENDIENTE_ATRIBUCION' && !ev.anotadorId && (
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => {
+                            const listaEquipo = ev.equipo === 'B' ? participantesB : participantesA;
+                            const defaultAnotador = ev.anotadorId
+                              ? String(ev.anotadorId)
+                              : (listaEquipo[0]?.id ? String(listaEquipo[0].id) : '');
+                            atribuirMutation.reset();
                             setEventoParaAtribuir(ev);
-                            setAtribAnotadorId(ev.anotadorId ? String(ev.anotadorId) : '');
+                            setAtribAnotadorId(defaultAnotador);
                             setAtribAsistenteId(ev.asistenteId ? String(ev.asistenteId) : '');
                           }}
                         >
@@ -997,12 +1067,21 @@ export const PartidoDetallePage: React.FC = () => {
       {/* MODAL: Atribuir Gol y Asistencia */}
       <Modal
         isOpen={!!eventoParaAtribuir}
-        onClose={() => setEventoParaAtribuir(null)}
+        onClose={() => {
+          atribuirMutation.reset();
+          setEventoParaAtribuir(null);
+        }}
         title="Atribuir Gol y Asistencia"
         description="Asigna la autoría oficial de este gol a los jugadores del equipo para las tablas de clasificación."
         size="md"
       >
         <form onSubmit={handleAtribuir} className="space-y-4">
+          {atribuirMutation.isError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+              {getApiErrorMessage(atribuirMutation.error, 'No se pudo guardar la atribución.')}
+            </div>
+          )}
+
           <Select
             label="Autor del Gol (Anotador)"
             value={atribAnotadorId}
@@ -1018,20 +1097,35 @@ export const PartidoDetallePage: React.FC = () => {
             label="Asistencia / Pase Gol (opcional)"
             value={atribAsistenteId}
             onChange={(e) => setAtribAsistenteId(e.target.value)}
-            placeholder="Ninguna o no aplica..."
-            options={(eventoParaAtribuir?.equipo === 'B' ? participantesB : participantesA)
-              .filter((p) => String(p.id) !== atribAnotadorId)
-              .map((p) => ({
-                value: p.id || 0,
-                label: p.nombreVisible || 'Jugador',
-              }))}
+            options={[
+              { value: '', label: 'Ninguna o no aplica...' },
+              ...(eventoParaAtribuir?.equipo === 'B' ? participantesB : participantesA)
+                .filter((p) => String(p.id) !== atribAnotadorId)
+                .map((p) => ({
+                  value: p.id || 0,
+                  label: p.nombreVisible || 'Jugador',
+                })),
+            ]}
           />
 
           <div className="pt-3 border-t flex justify-end gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setEventoParaAtribuir(null)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                atribuirMutation.reset();
+                setEventoParaAtribuir(null);
+              }}
+            >
               Cancelar
             </Button>
-            <Button type="submit" variant="primary" size="sm" isLoading={atribuirMutation.isPending}>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={!atribAnotadorId}
+              isLoading={atribuirMutation.isPending}
+            >
               Guardar Atribución
             </Button>
           </div>

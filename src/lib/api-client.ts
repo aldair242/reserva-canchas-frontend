@@ -1,6 +1,6 @@
 import Axios, { type AxiosError, type AxiosRequestConfig } from 'axios';
 
-const getBaseUrl = (): string => {
+export const getApiBaseUrl = (): string => {
   try {
     return import.meta.env.VITE_API_URL || 'http://localhost:8080';
   } catch {
@@ -8,8 +8,16 @@ const getBaseUrl = (): string => {
   }
 };
 
+export const getDetectorBaseUrl = (): string => {
+  try {
+    return import.meta.env.VITE_DETECTOR_URL || 'http://127.0.0.1:8000';
+  } catch {
+    return 'http://127.0.0.1:8000';
+  }
+};
+
 export const AXIOS_INSTANCE = Axios.create({
-  baseURL: getBaseUrl(),
+  baseURL: getApiBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
   },

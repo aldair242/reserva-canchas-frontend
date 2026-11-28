@@ -39,4 +39,12 @@ export interface ReservaResponse {
   pagada?: boolean;
   /** Id del partido asociado si ya fue creado, o null */
   partidoId?: number;
+  /** Fecha y hora límite para abonar el saldo antes de la cancelación automática (15 minutos) */
+  fechaLimitePago?: string;
+  /** Saldo restante pendiente de pago para confirmar la reserva */
+  saldoPendiente?: number;
+  /** Monto total abonado efectivamente a la reserva */
+  montoPagado?: number;
+  /** Monto total reembolsado a causa de cancelaciones o variaciones favorables de tarifa */
+  montoReembolsado?: number;
 }

@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useListarMisReservas, useCrear2 } from '@/api/endpoints';
 import type { ReservaResponse } from '@/api/model/reservaResponse';
 import { formatearHora, formatearPrecio } from '@/features/canchas/utils/tarifa';
-import { PagoModal } from './components/PagoModal';
+import { ModalPago } from './components/ModalPago';
 import { CancelarModal } from './components/CancelarModal';
 import { ReprogramarModal } from './components/ReprogramarModal';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -28,6 +29,7 @@ type FiltroEstado = 'TODAS' | 'PENDIENTE' | 'CONFIRMADA' | 'HISTORIAL';
 
 export const MisReservasPage: React.FC = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [filtroEstado, setFiltroEstado] = useState<FiltroEstado>('TODAS');
 
   const [reservaParaPagar, setReservaParaPagar] = useState<ReservaResponse | null>(null);
@@ -47,6 +49,10 @@ export const MisReservasPage: React.FC = () => {
     mutation: {
       onSuccess: () => {
         setErrorCrearPartido(null);
+        queryClient.invalidateQueries({ queryKey: ['/api/reservas/mis'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/reservas'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/partidos/mis'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/partidos'] });
         refetch();
         navigate('/mis-partidos');
       },
@@ -274,6 +280,41 @@ export const MisReservasPage: React.FC = () => {
                     </div>
                   </div>
 
+                  {/* Detalles financieros y límite de pago desde backend */}
+                  {(reserva.fechaLimitePago ||
+                    (reserva.saldoPendiente !== undefined && reserva.saldoPendiente > 0) ||
+                    (reserva.montoPagado !== undefined && reserva.montoPagado > 0) ||
+                    (reserva.montoReembolsado !== undefined && reserva.montoReembolsado > 0)) && (
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 pt-1">
+                      {reserva.estado === 'PENDIENTE' && reserva.fechaLimitePago && (
+                        <span className="text-amber-700 font-semibold">
+                          Límite de pago:{' '}
+                          {new Date(reserva.fechaLimitePago).toLocaleTimeString('es-PE', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      )}
+                      {reserva.montoPagado !== undefined && reserva.montoPagado > 0 && (
+                        <span>
+                          Pagado: <strong className="text-turf-700">{formatearPrecio(reserva.montoPagado)}</strong>
+                        </span>
+                      )}
+                      {reserva.saldoPendiente !== undefined && reserva.saldoPendiente > 0 && (
+                        <span>
+                          Saldo pendiente:{' '}
+                          <strong className="text-amber-700">{formatearPrecio(reserva.saldoPendiente)}</strong>
+                        </span>
+                      )}
+                      {reserva.montoReembolsado !== undefined && reserva.montoReembolsado > 0 && (
+                        <span>
+                          Reembolsado:{' '}
+                          <strong className="text-navy-700">{formatearPrecio(reserva.montoReembolsado)}</strong>
+                        </span>
+                      )}
+                    </div>
+                  )}
+
                   {/* Motivo de cancelación si aplica */}
                   {reserva.motivoCancelacion && (
                     <div className="text-xs text-red-700 bg-red-50 p-2.5 rounded-lg border border-red-100 mt-2">
@@ -356,8 +397,9 @@ export const MisReservasPage: React.FC = () => {
 
       {/* Modales */}
       {reservaParaPagar && (
-        <PagoModal
+        <ModalPago
           reserva={reservaParaPagar}
+          isOpen={!!reservaParaPagar}
           onClose={() => setReservaParaPagar(null)}
           onSuccess={() => {
             setReservaParaPagar(null);

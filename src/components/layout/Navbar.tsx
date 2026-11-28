@@ -69,7 +69,7 @@ export const Navbar: React.FC = () => {
         { label: 'Canchas & Tarifas', to: '/admin/canchas', icon: Grid },
         { label: 'Reservas de Sede', to: '/admin/reservas', icon: Calendar },
         { label: 'Dispositivos IoT', to: '/admin/dispositivos', icon: Activity },
-        { label: 'Demo YOLO (IA)', to: '/admin/yolo', icon: Radio },
+        { label: 'Visión Artificial', to: '/admin/yolo', icon: Radio },
       ];
     }
 
@@ -81,7 +81,7 @@ export const Navbar: React.FC = () => {
         { label: 'Admins de Sede', to: '/admin/usuarios', icon: UserCheck },
         { label: 'Dispositivos IoT', to: '/admin/dispositivos', icon: Activity },
         { label: 'Rankings', to: '/rankings', icon: Trophy },
-        { label: 'Demo YOLO (IA)', to: '/admin/yolo', icon: Radio },
+        { label: 'Visión Artificial', to: '/admin/yolo', icon: Radio },
       ];
     }
 

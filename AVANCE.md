@@ -1,52 +1,70 @@
 # Registro de Avance del Proyecto (AVANCE.md)
 
-**Rama de trabajo**: `feature/entrega-final`  
-**Última actualización**: 24/11/2026 - Proyecto en Versión Final Lista para Entrega Académica  
+**Rama de trabajo**: `camaras-reales`  
+**Última actualización**: 25/11/2026
 
 ---
 
-## Estado General por Fases
+## Resumen de Integración en `camaras-reales`
 
-| Fase | Título | Estado | Detalle |
-|---|---|---|---|
-| **Fase 0** | Análisis y Diagnóstico | **COMPLETADO** | OpenAPI sincronizado (51 rutas, 60 operaciones), generación con Orval limpia, build y tests (27/27 OK). Matriz y pendientes documentados en `PENDIENTES_BACKEND.md`. |
-| **Fase 1** | Diseño Base y UI Kit | **COMPLETADO** | Tokens en Tailwind (verde césped `turf`, azul noche `navy`, gris neutro, lima `limeAccent`), 2 fuentes (`Inter`, `Plus Jakarta Sans`), 11 componentes en `src/components/ui/` sin emojis, y desarrollo de Portada, Canchas y Detalle de Partido con visor interactivo en escritorio y móvil. |
-| **Fase 2** | Páginas y Funcionalidades | **COMPLETADO** | Páginas públicas (Portada, Canchas, Detalle Cancha con Reserva en 4 pasos, Login/Registro en 2 columnas con toggle de contraseña, Invitación con unirse y reclamar perfil). Flujo de Jugador (Dashboard completo con próxima reserva, pagos pendientes y partidos recientes; Mis Reservas con reprogramar/cancelar; Gestión de Partidos con marcador, alineaciones, QR y clips; Perfil y Rankings con podio deportivo). Módulo Admin (Sedes, Canchas, Administradores de Sede con Orval, Dispositivos IoT con telemetría online y Demo YOLO simulada con JWT). |
-| **Fase 3** | Calidad, Accesibilidad y Responsive | **COMPLETADO** | Responsive verificado desde 360px, navegación por teclado, contraste WCAG, errores 400/401/403/404/409 mapeados con mensajes descriptivos, fechas y horas en zona horaria local (`America/Lima`) y moneda en Soles (`S/.`). |
-| **Fase 4** | Entrega y Documentación | **COMPLETADO** | Suite completa de pruebas Vitest (27/27 tests verdes), compilación `npm run build` limpia sin errores TypeScript, guía de sustentación académica y README actualizado. |
-
----
-
-## Inventario de Vistas y Funcionalidades Implementadas
-
-### 1. Páginas Públicas
-- **Portada (`HomePage.tsx`)**: Hero deportivo con buscador integrado por deporte y sede, flujo explicativo en 3 pasos, catálogo de canchas destacadas, sección de tecnología IoT/visión artificial y pie de página institucional CanchaYa.
-- **Catálogo de Canchas (`CanchasPage.tsx` y `CanchaCard.tsx`)**: Filtros reactivos por deporte, sede, techado e iluminación nocturna, tarjetas con especificaciones técnicas y tarifas en Soles.
-- **Detalle de Cancha (`CanchaDetallePage.tsx`)**: Información completa de la cancha, tarifas diurnas/nocturnas, selector de fecha con turnos libres/ocupados y modal de reserva por pasos.
-- **Login y Registro en 2 Columnas (`LoginPage.tsx`, `RegistroPage.tsx`)**: Formulario con validación Zod, alternancia de visibilidad de contraseña (mostrar/ocultar) y panel lateral con beneficios deportivos.
-- **Invitación a Partido (`InvitacionDetallePage.tsx`)**: Convocatoria oficial, ficha del partido y equipos, integración con `POST /api/invitaciones/{token}/unirse` (jugadores autenticados o invitados con nombre/apellido) y `POST /api/invitaciones/{token}/reclamar` (vinculación de estadísticas a cuentas registradas).
-
-### 2. Panel y Experiencia del Jugador
-- **Dashboard del Jugador (`DashboardJugadorPage.tsx`)**: Próxima reserva destacada, panel de pagos pendientes con pasarela simulada instantánea, partidos recientes con marcador en vivo y resumen estadístico.
-- **Modal de Reserva en 4 Pasos (`ReservaPasosModal.tsx`)**:
-  1. Horario seleccionado y verificación de sesión.
-  2. Resumen y condiciones de cancelación (regla 2 horas).
-  3. Pago simulado (Billeteras Yape/Plin, Tarjetas, Transferencia o Efectivo) con generación de código de reserva.
-  4. Confirmación con código único y creación inmediata de partido deportivo.
-- **Mis Reservas (`MisReservasPage.tsx`)**: Pestañas de filtrado (Todas, Pendientes, Confirmadas, Historial), modal de pago simulado (`ModalPago.tsx`), reprogramación con verificación de disponibilidad (`ReprogramarModal.tsx`) y cancelación fundamentada (`CancelarModal.tsx`).
-- **Detalle de Partido (`PartidoDetallePage.tsx`)**: Marcador digital en tiempo real, alineaciones A y B, cronología de eventos con atribución de goles y tarjetas, confirmación/descarte de eventos, visualizador y reintento de clips de video, código QR SVG para invitar y revocación de token.
-- **Perfil del Jugador (`PerfilPage.tsx`)**: Ficha deportiva oficial, filtros por sede y rango de fechas, métricas de partidos, goles, asistencias, promedio de goles por partido, victorias, empates, derrotas y efectividad.
-- **Rankings Deportivos (`RankingsPage.tsx`)**: Podio olímpico Top 3 sin emojis (Oro con Corona, Plata y Bronce), tabla general de posiciones por Goles, Asistencias o Victorias, y filtros por sede y fechas.
-
-### 3. Módulo de Administración y Tecnología
-- **Administración Global y Sedes (`AdminGlobalPage.tsx`, `AdminSedesPage.tsx`, `AdminCanchasPage.tsx`, `AdminReservasPage.tsx`)**: Gestión integral de infraestructuras deportivas, tarifas y bloqueos de mantenimiento.
-- **Gestión de Administradores de Sede (`AdminUsuariosPage.tsx`)**: CRUD completo conectado a los endpoints oficiales de Orval (`useListarAdministradoresSede`, `useCrearAdministradorSede`, etc.).
-- **Dispositivos IoT y Cámaras (`AdminDispositivosPage.tsx`)**: Registro de sensores de arco piezoeléctricos (`useRegistrarSensor`) y cámaras RTSP (`useRegistrarCamara`), modal de seguridad para copia única de `claveApi`, telemetría de estado online (latidos) e inhabilitación administrativa (`useDesactivar`).
-- **Simulador YOLO de Visión Artificial (`DemoYoloPage.tsx`)**: Protegido por rol (ADMIN y ADMIN_SEDE), utiliza el JWT del usuario sin almacenar claves privadas en el navegador, dispara inferencias de gol (`POST /api/sensores/yolo/partidos/{id}/deteccion` y `POST /api/sensores/yolo/camaras/{id}/deteccion`), actualiza el marcador en vivo cada 4 segundos y exhibe prominentemente la insignia de **MÓDULO SIMULADO**.
+1. **Contrato OpenAPI sincronizado**: Descargado desde `http://localhost:8080/v3/api-docs` (**68 rutas / 79 operaciones**) y clientes generados con Orval (`npm run api:generar`) sin editar `src/api` manualmente.
+2. **Cámaras reales y Calibración visual**:
+   - Listado de cámaras físicas detectadas, conexión de dispositivo, estado de flujo/FPS, visor en vivo protegido con ticket temporal de un solo uso y renovación automática de ticket al reconectar (`AdminDispositivosPage.tsx`, `CamaraLiveStream.tsx`).
+   - Modal interactivo de calibración sobre la imagen real de cámara para marcar 4 esquinas del celular, zonas Arco A y Arco B, vista previa rectificada y guardado (`CalibracionCanchaModal.tsx`).
+   - Eliminadas las opciones de cámara simulada.
+3. **Tiempo Real con SSE (`useRealtimeStream.ts` y `RealtimeToast.tsx`)**:
+   - Obtención de ticket efímero (`POST /api/realtime/ticket`), suscripción `EventSource` a `GET /api/realtime/stream?ticket=...` para eventos `gol`, `marcador`, `clip`, `reserva`, `pago`, `camara`, avisos en vivo y reconexión con ticket nuevo.
+4. **Partido Detallado (`PartidoDetallePage.tsx`)**:
+   - Marcador en vivo por SSE, estado real de grabación (`escribiendo_video`), segmentos escritos y lista de `tramos_sin_video`, gol manual, atribución, confirmación, descarte y reproductor de clips.
+5. **Pasarela Simulada Elegante (`PasarelaSimuladaPanel.tsx`, `ModalPago.tsx`, `ReservaPasosModal.tsx`)**:
+   - Aviso *"Pago simulado: no ingreses datos reales"*, tarjeta visual animada, tarjetas de prueba (`4242`, `0002`, `0001`, `9999`), estados procesando/aprobado/rechazado, comprobante y cero almacenamiento/envío de número completo o CVV.
+6. **Pruebas y Compilación**: `npx vitest run` (**33/33 tests aprobados**) y `npm run build` (**0 errores**).
 
 ---
 
-## Verificación de Calidad y Pruebas
-- **Compilación**: `npm run build` ejecutado exitosamente con 0 errores TypeScript y bundle minificado.
-- **Pruebas Unitarias**: `npm test` con **27/27 pruebas aprobadas** (100% éxito) cubriendo cálculos de tarifas, modales de reserva/pago, navegación protegida y validación de formularios.
-- **Estándar de Diseño**: 100% libre de emojis; componentes construidos con `lucide-react`, paleta de colores oficial CanchaYa (`turf`, `navy`, `limeAccent`) y fuentes tipográficas Google Fonts.
+## Matriz Endpoint, Pantalla y Estado
+
+| Endpoint | Pantalla / Módulo | Estado |
+|---|---|---|
+| `POST /api/auth/login` | `LoginPage.tsx` | Integrado y verificado |
+| `POST /api/auth/registro` | `RegistroPage.tsx` | Integrado y verificado |
+| `GET /api/sedes` | `HomePage.tsx`, `SedesPage.tsx`, `AdminSedesPage.tsx` | Integrado |
+| `POST /api/sedes`, `PUT /api/sedes/{id}`, `DELETE /api/sedes/{id}` | `AdminSedesPage.tsx` | Integrado |
+| `GET /api/sedes/mis`, `GET /api/sedes/{id}` | `AdminSedesPage.tsx`, `AdminReservasPage.tsx` | Integrado |
+| `GET /api/sedes/{id}/reservas` | `AdminReservasPage.tsx` | Integrado |
+| `GET /api/canchas`, `GET /api/canchas/{id}` | `CanchasPage.tsx`, `CanchaDetallePage.tsx`, `AdminCanchasPage.tsx` | Integrado |
+| `POST /api/canchas`, `PUT /api/canchas/{id}`, `DELETE /api/canchas/{id}` | `AdminCanchasPage.tsx` | Integrado |
+| `POST /api/canchas/{id}/bloqueos` | `AdminCanchasPage.tsx` | Integrado |
+| `GET /api/canchas/{id}/disponibilidad` | `CanchaDetallePage.tsx`, `ReprogramarModal.tsx` | Integrado |
+| `POST /api/reservas` | `ReservaPasosModal.tsx` | Integrado |
+| `GET /api/reservas/mis` | `MisReservasPage.tsx`, `DashboardJugadorPage.tsx` | Integrado |
+| `POST /api/reservas/{id}/pagar` | `PasarelaSimuladaPanel.tsx` (`ModalPago`, `ReservaPasosModal`) | Integrado + cubierto en tests unitarios |
+| `POST /api/reservas/{id}/yape/qr`, `POST /api/reservas/{id}/yape/comprobar` | `PasarelaSimuladaPanel.tsx` | Integrado |
+| `PUT /api/reservas/{id}/cancelar` | `CancelarModal.tsx` (`MisReservasPage.tsx`) | Integrado |
+| `PUT /api/reservas/{id}/reprogramar` | `ReprogramarModal.tsx` (`MisReservasPage.tsx`) | Integrado |
+| `GET /api/partidos` | `DemoYoloPage.tsx` | Integrado |
+| `POST /api/partidos`, `GET /api/partidos/mis`, `GET /api/partidos/{id}` | `ReservaPasosModal.tsx`, `MisPartidosPage.tsx`, `PartidoDetallePage.tsx` | Integrado |
+| `PUT /api/partidos/{id}/iniciar`, `PUT /api/partidos/{id}/finalizar` | `PartidoDetallePage.tsx` | Integrado |
+| `POST /api/partidos/{id}/participantes` | `PartidoDetallePage.tsx` | Integrado |
+| `POST /api/partidos/{id}/invitacion/revocar` | `PartidoDetallePage.tsx` | Integrado |
+| `GET /api/partidos/{partidoId}/eventos`, `POST /api/partidos/{partidoId}/eventos` | `PartidoDetallePage.tsx` | Integrado |
+| `PUT /api/eventos/{id}/atribuir`, `confirmar`, `descartar` | `PartidoDetallePage.tsx` | Integrado |
+| `GET /api/partidos/{id}/clips`, `GET /api/clips/{id}`, `GET /api/clips/archivos/{nombreArchivo}` | `PartidoDetallePage.tsx` | Integrado |
+| `PUT /api/clips/{id}/descartar`, `POST /api/clips/{id}/reintentar` | `PartidoDetallePage.tsx` | Integrado |
+| `GET /api/invitaciones/{token}`, `POST /unirse`, `POST /reclamar`, `GET /enlace-reclamo` | `InvitacionDetallePage.tsx`, `PartidoDetallePage.tsx` | Integrado |
+| `GET /api/jugadores`, `GET /api/jugadores/me`, `GET /api/jugadores/{id}`, `estadisticas` | `PerfilPage.tsx`, `PartidoDetallePage.tsx` | Integrado |
+| `GET /api/rankings` | `RankingsPage.tsx` | Integrado |
+| `GET/POST/PUT/DELETE /api/admin/usuarios/administradores-sede` | `AdminUsuariosPage.tsx` | Integrado |
+| `GET /api/canchas/{canchaId}/dispositivos`, `POST /sensores`, `POST /camaras`, `GET /dispositivos/{id}`, `PUT /desactivar` | `AdminDispositivosPage.tsx` | Integrado |
+| `GET /api/sensores/camaras/detectadas` | `AdminDispositivosPage.tsx` | Integrado (sin probar en navegador con hardware activo) |
+| `POST /api/sensores/camaras/{camaraId}/conectar-dispositivo` | `AdminDispositivosPage.tsx` | Integrado (sin probar en navegador) |
+| `GET /api/sensores/camaras/estado-dispositivo` | `AdminDispositivosPage.tsx` | Integrado (sin probar en navegador) |
+| `POST /api/sensores/camaras/{camaraId}/ticket-stream` | `CamaraLiveStream.tsx`, `CalibracionCanchaModal.tsx` | Integrado y cubierto en tests unitarios |
+| `GET /api/sensores/calibracion/{canchaId}`, `POST /api/sensores/calibracion/{canchaId}` | `CalibracionCanchaModal.tsx` | Integrado y cubierto en tests unitarios |
+| `GET /api/sensores/grabaciones/partidos/{partidoId}/estado`, `manifiesto` | `PartidoDetallePage.tsx`, `DemoYoloPage.tsx` | Integrado |
+| `POST /api/sensores/grabaciones/partidos/{partidoId}/iniciar`, `detener` | `DemoYoloPage.tsx` | Integrado |
+| `GET /api/sensores/tracker/estado`, `POST /tracker/{partidoId}/iniciar`, `POST /tracker/detener` | `DemoYoloPage.tsx` | Integrado |
+| `POST /api/sensores/yolo/partidos/{partidoId}/deteccion`, `camaras/{camaraId}/deteccion` | `DemoYoloPage.tsx` | Integrado |
+| `POST /api/realtime/ticket`, `GET /api/realtime/stream` | `useRealtimeStream.ts`, `RealtimeToast.tsx`, `PartidoDetallePage.tsx` | Integrado y cubierto en tests unitarios |
+| `GET /api/realtime/estado` | Disponible en cliente Orval (`useEstado`) | Sin vista dedicada (consultable por API) |
+| `POST /api/sensores/eventos`, `POST /api/sensores/latido` | Uso hardware IoT / Python detector | No aplica en navegador web |

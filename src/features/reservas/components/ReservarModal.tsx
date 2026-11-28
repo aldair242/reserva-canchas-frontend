@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useCrear1 } from '@/api/endpoints';
 import type { CanchaResponse } from '@/api/model/canchaResponse';
@@ -45,6 +46,7 @@ export const ReservarModal: React.FC<ReservarModalProps> = ({
 }) => {
   const { estaAutenticado, rol } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [errorConflicto, setErrorConflicto] = useState<string | null>(null);
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
@@ -54,6 +56,9 @@ export const ReservarModal: React.FC<ReservarModalProps> = ({
     mutation: {
       onSuccess: (data) => {
         setReservaCreada(data);
+        queryClient.invalidateQueries({ queryKey: ['/api/reservas/mis'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/reservas'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/canchas'] });
         onSuccess(data);
       },
       onError: (err) => {

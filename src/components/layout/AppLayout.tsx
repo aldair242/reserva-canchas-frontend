@@ -2,6 +2,7 @@ import React from 'react';
 import { Outlet, Link } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { RealtimeToast } from '@/components/common/RealtimeToast';
 import { Shield, Activity, Calendar } from 'lucide-react';
 
 export const AppLayout: React.FC = () => {
@@ -11,6 +12,7 @@ export const AppLayout: React.FC = () => {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <Outlet />
       </main>
+      <RealtimeToast />
 
       <footer className="bg-navy-950 border-t border-navy-800 text-navy-300 py-10 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -59,7 +61,7 @@ export const AppLayout: React.FC = () => {
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Shield className="w-3.5 h-3.5 text-limeAccent-400" />
-                  <span>Inferencia YOLO Simulado</span>
+                  <span>Visión Artificial YOLOv8 en Vivo</span>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-navy-400" />

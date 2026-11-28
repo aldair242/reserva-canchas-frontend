@@ -6,7 +6,12 @@ import {
   useRegistrarSensor,
   useRegistrarCamara,
   useDesactivar,
+  useListarCamarasDetectadas,
+  useEstadoDispositivo,
+  conectarDispositivo,
 } from '@/api/endpoints';
+import { CamaraLiveStream } from './components/CamaraLiveStream';
+import { CalibracionCanchaModal } from './components/CalibracionCanchaModal';
 import type { DispositivoRegistroResponse } from '@/api/model/dispositivoRegistroResponse';
 import type { RegistroSensorRequestUbicacion } from '@/api/model/registroSensorRequestUbicacion';
 import { Button } from '@/components/ui/Button';
@@ -27,6 +32,11 @@ import {
   Building2,
   Grid,
   PowerOff,
+  Crosshair,
+  Eye,
+  RefreshCw,
+  PlugZap,
+  CheckCircle2,
 } from 'lucide-react';
 
 export const AdminDispositivosPage: React.FC = () => {
@@ -59,6 +69,45 @@ export const AdminDispositivosPage: React.FC = () => {
   const [registroExitoso, setRegistroExitoso] = useState<DispositivoRegistroResponse | null>(null);
   const [copiadoClave, setCopiadoClave] = useState(false);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
+  const [exitoAccion, setExitoAccion] = useState<string | null>(null);
+
+  // Estado de Cámaras Reales, Vista en Vivo y Calibración
+  const [camaraEnVivoId, setCamaraEnVivoId] = useState<number | null>(null);
+  const [calibracionModalAbierto, setCalibracionModalAbierto] = useState(false);
+  const [camaraParaCalibrarId, setCamaraParaCalibrarId] = useState<number>(0);
+
+  const {
+    data: detectadasResp,
+    isLoading: cargandoDetectadas,
+    isError: errorDetectadas,
+    refetch: refetchDetectadas,
+  } = useListarCamarasDetectadas({
+    query: { retry: 0 },
+  });
+
+  const {
+    data: estadoDispositivoResp,
+    refetch: refetchEstadoDispositivo,
+  } = useEstadoDispositivo({
+    query: { retry: 0, refetchInterval: 10000 },
+  });
+
+  const [conectandoDispositivo, setConectandoDispositivo] = useState(false);
+
+  const handleConectarDispositivoFisico = async (camaraId: number, source: number) => {
+    setConectandoDispositivo(true);
+    setErrorAccion(null);
+    try {
+      await conectarDispositivo(camaraId, { data: { source } });
+      setExitoAccion('Cámara física conectada correctamente al flujo compartido.');
+      refetchEstadoDispositivo();
+      refetchDispositivos();
+    } catch (err) {
+      setErrorAccion(getApiErrorMessage(err, 'No se pudo conectar el dispositivo físico.'));
+    } finally {
+      setConectandoDispositivo(false);
+    }
+  };
 
   // Estados de formularios
   const [codigoSensor, setCodigoSensor] = useState('');
@@ -160,6 +209,13 @@ export const AdminDispositivosPage: React.FC = () => {
   };
 
   const canchaActual = canchas.find((c) => c.id === canchaSeleccionadaId);
+  const camarasRegistradas = dispositivos.filter((d) => !(d.tipo === 'SENSOR_ARCO' || !!d.ubicacion));
+  const camarasDetectadas = Array.isArray(detectadasResp?.cameras)
+    ? (detectadasResp.cameras as Array<{ index?: number; name?: string; backend?: string; resolution?: string }>)
+    : [];
+  const camaraFisicaConectada = Boolean(estadoDispositivoResp?.connected);
+  const fpsActualCamara =
+    typeof estadoDispositivoResp?.fps === 'number' ? estadoDispositivoResp.fps : null;
 
   return (
     <div className="space-y-6 pb-12">
@@ -270,6 +326,120 @@ export const AdminDispositivosPage: React.FC = () => {
         </div>
       )}
 
+      {exitoAccion && (
+        <div className="p-3.5 rounded-xl bg-turf-50 border border-turf-200 text-turf-800 text-xs flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{exitoAccion}</span>
+          </div>
+          <button type="button" onClick={() => setExitoAccion(null)} className="font-bold text-turf-700">
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* Cámaras Físicas Detectadas por el Servicio Detector */}
+      <Card className="p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-navy-950 flex items-center gap-2">
+              <Video className="w-4 h-4 text-turf-600" />
+              Cámaras Físicas Detectadas en el Servidor
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Hardware real detectado por el servicio Python (DirectShow / USB). Conecta una cámara para iniciar el streaming y la calibración.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                camaraFisicaConectada
+                  ? 'bg-turf-50 text-turf-700 border-turf-200'
+                  : 'bg-slate-100 text-slate-600 border-slate-200'
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  camaraFisicaConectada ? 'bg-turf-500 animate-pulse' : 'bg-slate-400'
+                }`}
+              />
+              {camaraFisicaConectada
+                ? `Flujo activo${fpsActualCamara !== null ? ` • ${Number(fpsActualCamara).toFixed(1)} FPS` : ''}`
+                : 'Flujo detenido'}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                refetchDetectadas();
+                refetchEstadoDispositivo();
+              }}
+              isLoading={cargandoDetectadas}
+              icon={<RefreshCw className="w-3.5 h-3.5" />}
+            >
+              Escanear
+            </Button>
+          </div>
+        </div>
+
+        {errorDetectadas ? (
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>
+              El servicio detector Python no responde en este momento. Enciende el detector para listar cámaras físicas y ver video en vivo.
+            </span>
+          </div>
+        ) : camarasDetectadas.length === 0 ? (
+          <p className="text-xs text-slate-500 py-2">
+            No se detectaron cámaras físicas conectadas en este servidor.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {camarasDetectadas.map((cam, idx) => {
+              const targetCamaraId = camarasRegistradas[0]?.id ?? 1;
+              return (
+                <div
+                  key={`${cam.index ?? idx}-${cam.name ?? 'cam'}`}
+                  className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-navy-950 truncate">
+                      {cam.name || `Cámara índice ${cam.index ?? idx}`}
+                    </p>
+                    <p className="text-[11px] text-slate-500 font-mono">
+                      Índice: {cam.index ?? idx} • {cam.backend || 'DirectShow'}
+                      {cam.resolution ? ` • ${cam.resolution}` : ''}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="primary"
+                    onClick={() => handleConectarDispositivoFisico(targetCamaraId, cam.index ?? idx)}
+                    isLoading={conectandoDispositivo}
+                    icon={<PlugZap className="w-3.5 h-3.5" />}
+                  >
+                    Conectar
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Visor en vivo si hay alguna cámara activa en vista */}
+        {camaraEnVivoId && (
+          <div className="pt-2">
+            <CamaraLiveStream
+              camaraId={camaraEnVivoId}
+              codigoCamara={camarasRegistradas.find((c) => c.id === camaraEnVivoId)?.codigo}
+              autoStart
+            />
+          </div>
+        )}
+      </Card>
+
       {/* Listado de Dispositivos */}
       {cargandoDispositivos ? (
         <LoadingSpinner mensaje="Consultando telemetría de dispositivos..." />
@@ -368,7 +538,7 @@ export const AdminDispositivosPage: React.FC = () => {
                 </div>
 
                 {/* Acciones */}
-                <div className="pt-2 flex items-center justify-between border-t border-slate-100">
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
                   <span
                     className={`text-[11px] font-bold ${
                       disp.activo ? 'text-turf-700' : 'text-red-700'
@@ -377,17 +547,47 @@ export const AdminDispositivosPage: React.FC = () => {
                     {disp.activo ? 'Dispositivo Habilitado' : 'Inhabilitado'}
                   </span>
 
-                  {disp.activo && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDesactivar(disp.id)}
-                      icon={<PowerOff className="w-3.5 h-3.5 text-red-500" />}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50 text-xs"
-                    >
-                      Inhabilitar
-                    </Button>
-                  )}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {!esSensor && disp.activo && disp.id && (
+                      <>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setCamaraEnVivoId(disp.id!)}
+                          icon={<Eye className="w-3.5 h-3.5" />}
+                          className="text-xs"
+                        >
+                          Ver en vivo
+                        </Button>
+                        {canchaSeleccionadaId && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setCamaraParaCalibrarId(disp.id!);
+                              setCalibracionModalAbierto(true);
+                            }}
+                            icon={<Crosshair className="w-3.5 h-3.5" />}
+                            className="text-xs"
+                          >
+                            Calibrar
+                          </Button>
+                        )}
+                      </>
+                    )}
+
+                    {disp.activo && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDesactivar(disp.id)}
+                        icon={<PowerOff className="w-3.5 h-3.5 text-red-500" />}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50 text-xs"
+                      >
+                        Inhabilitar
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
             );
@@ -404,7 +604,7 @@ export const AdminDispositivosPage: React.FC = () => {
       >
         <form onSubmit={handleCrearSensor} className="space-y-4">
           <p className="text-xs text-slate-500">
-            Registra un sensor físico o simulado para la cancha <strong>{canchaActual?.nombre}</strong>. Se generará una clave API de acceso único.
+            Registra un sensor físico de arco para la cancha <strong>{canchaActual?.nombre}</strong>. Se generará una clave API de acceso único.
           </p>
 
           <Input
@@ -573,6 +773,17 @@ export const AdminDispositivosPage: React.FC = () => {
             </div>
           </div>
         </Modal>
+      )}
+
+      {/* Modal Calibración Visual de Cancha */}
+      {canchaSeleccionadaId && (
+        <CalibracionCanchaModal
+          isOpen={calibracionModalAbierto}
+          onClose={() => setCalibracionModalAbierto(false)}
+          canchaId={canchaSeleccionadaId}
+          canchaNombre={canchaActual?.nombre}
+          camaraId={camaraParaCalibrarId || camarasRegistradas[0]?.id || 1}
+        />
       )}
     </div>
   );

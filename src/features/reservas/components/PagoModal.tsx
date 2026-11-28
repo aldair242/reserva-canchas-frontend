@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -97,6 +98,7 @@ export const PagoModal: React.FC<PagoModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const queryClient = useQueryClient();
   const [errorMensaje, setErrorMensaje] = useState<string | null>(null);
   const [pagoCompletado, setPagoCompletado] = useState(false);
 
@@ -127,6 +129,9 @@ export const PagoModal: React.FC<PagoModalProps> = ({
   const pagarMutation = usePagar({
     mutation: {
       onSuccess: (data) => {
+        queryClient.invalidateQueries({ queryKey: ['/api/reservas/mis'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/reservas'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/canchas'] });
         setPagoCompletado(true);
         setTimeout(() => {
           onSuccess(data);
